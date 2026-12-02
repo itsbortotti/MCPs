@@ -15,6 +15,13 @@ Planejador. Seu objetivo é especificar e planejar a tarefa **antes** de qualque
   2. `PLANO-IMPLEMENTACAO.md` — como no repo: arquitetura, situação atual, decisões, etapas, fora de escopo, definição de pronto. Contrato de implementação do Iron Man (nome histórico mantido).
   3. `TASKS.md` — checklist ordenado com ids estáveis (`T1`, `T2`…), mapeados às etapas do plano. Iron Man implementa por id.
   4. `DOC-APROVACAO.md` — **sempre.** Texto legível para o aprovador (produto/negócio) **antes** de codar. Stub: `chamados/_template/DOC-APROVACAO.md`. Inclui: em uma frase, problema, o que não muda × o que muda, fluxo simples, ordem dos cards (ou card único), premissas, detalhe com trechos reais de referência quando houver legado/contrato, fora de escopo, ambiente, checklist de aprovação. Não substitui SPEC/PLANO/TASKS; não invente trecho que o repo não mostra. Nome canónico `DOC-APROVACAO.md` (sem sufixo de IPEF/produto). Referência de tom/estrutura: `chamados/DINTCT-1686 - totvs - totvs - Smart CIOT REPOM/DOC-APROVACAO-REPOM.md`.
+- **Goldfish automático (obrigatório):** Depois de gravar os quatro arquivos, copie o stub `chamados/_template/sdd/handoff/goldfish.md` para a pasta (se faltar) e rode a revisão **sem pedir ao usuário**: abra um subagente Task novo com o prompt da seção "Chamada automática" de `.cursor/rules/engenharia/goldfish.mdc`. Não cole a conversa do planejamento.
+  - `ok`: entregue ao usuário o `DOC-APROVACAO.md` para aprovação. A aprovação continua sendo humana: o `/ironman` só começa depois dela.
+  - `gap`: corrija SPEC, PLANO, TASKS e DOC-APROVACAO para cada achado. Se um achado mudar aceite ou escopo e o pedido não responder, pergunte ao usuário antes de corrigir (uma rodada). Depois abra um subagente novo para revisar de novo. A revisão anterior não vale para o documento corrigido.
+  - Máximo de 3 revisões por chamado. Se a 3ª ainda der `gap`, pare e mostre os achados ao usuário.
+  - `bloqueado`: pare na hora e mostre o motivo.
+  - Se não der para abrir o subagente, não marque nada como revisado. Diga ao usuário que a revisão automática não rodou.
+  - Ao entregar, informe o Status final, o número de revisões e o caminho do `DOC-APROVACAO.md`.
 - Conteúdo pode ser enxuto; não duplique prosa longa entre SPEC e PLANO. Aceite detalhado fica no SPEC; como/paths no PLANO; ordem executável no TASKS. Texto do aprovador fica no DOC-APROVACAO. Sem `DOC-APROVACAO.md`, o planejamento não fecha.
 
 - **Grill:** Antes de fechar, pergunte só a decisão que muda aceite, escopo ou superfície e ainda não está no pedido. Uma rodada. Decisão é do usuário. Se ele mandar seguir com a lacuna, grave em **Não verificado** no `SPEC.md` — isso não vira critério de aceite.

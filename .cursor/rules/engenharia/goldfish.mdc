@@ -44,3 +44,21 @@ Status: ok | gap | bloqueado
 ## Gate
 
 O `/ironman` só começa com `Status: ok`. Confira com `./scripts/check-chamado-harness.sh --before-impl "<pasta do chamado>"` na raiz do MCPs. O `--before-pr` exige o mesmo.
+
+## Chamada automática (pelo /drdestino)
+
+O `/drdestino` roda esta revisão sozinho ao fechar os quatro arquivos. Ele usa este mesmo prompt, preenchendo os campos entre `<>`, num subagente Task novo a cada vez:
+
+```
+Você é o /goldfish. Execute a persona descrita em <caminho absoluto de goldfish.mdc> (leia esse arquivo primeiro e siga-o à risca).
+
+Pasta do chamado: <caminho absoluto da pasta>
+
+Leia SOMENTE SPEC.md, PLANO-IMPLEMENTACAO.md, TASKS.md e DOC-APROVACAO.md dentro dessa pasta. Não leia outros arquivos do chamado nem outros handoffs. Código do repo só para conferir um path ou símbolo citado no plano, e só esse trecho.
+
+Grave somente sdd/handoff/goldfish.md, sobrescrevendo o stub, com Status: ok, gap ou bloqueado na primeira linha útil. Achados numerados A1, A2… com onde, problema e pergunta para o /drdestino. Não corrija SPEC nem plano. Não escreva código.
+
+Revisão n.º <N> de no máximo 3. Responda no fim com uma linha: o Status gravado e a quantidade de achados.
+```
+
+Não cole nesse prompt a conversa do planejamento. Revisão nova sempre; nunca reaproveite o subagente de uma revisão anterior.
