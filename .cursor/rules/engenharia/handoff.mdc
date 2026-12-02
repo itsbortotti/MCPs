@@ -47,7 +47,7 @@ Gate: leia primeiro a linha `Status:` do handoff da etapa anterior. Se `Status` 
 | --- | --- |
 | `/drdestino` | Escreve `SPEC.md` + `PLANO-IMPLEMENTACAO.md` + `TASKS.md` + `DOC-APROVACAO.md` (sempre). Depois roda o `/goldfish` sozinho, num subagente novo, e grava `sdd/handoff/goldfish.md`. Append em `fontes.md` quando um fato veio de fonte primária. Opcional: `sdd/handoff/recon.md` **ou** `sdd/handoff/duelo.md` **ou** `sdd/handoff/diagnostico.md` (o que o pedido citar; se mais de um existir e o pedido não citar, só o mais recente por data no cabeçalho). |
 | `/goldfish` | `SPEC.md` + `PLANO-IMPLEMENTACAO.md` + `TASKS.md` + `DOC-APROVACAO.md`. Só estes quatro, sem a conversa do `/drdestino`. Escreve `sdd/handoff/goldfish.md`. |
-| `/ironman` | `PLANO-IMPLEMENTACAO.md` + `TASKS.md` + `sdd/handoff/goldfish.md` (só o `Status:`; tem que ser `ok`, senão pare). Opcional: `sdd/handoff/diagnostico.md` **ou** `fontes.md` **só se o plano ou o pedido citar**. Não reabra a doc externa. |
+| `/ironman` | `PLANO-IMPLEMENTACAO.md` + `TASKS.md` + `sdd/handoff/goldfish.md` (só o `Status:`; `ok` segue; faltando ou `pendente`, roda o `/goldfish` sozinho; `gap` ou `bloqueado`, para e volta ao `/drdestino`). Opcional: `sdd/handoff/diagnostico.md` **ou** `fontes.md` **só se o plano ou o pedido citar**. Não reabra a doc externa. |
 | `/demolidor` | Nenhum handoff. Com número, empresa, cliente e assunto, só append em `fontes.md`. |
 | `/visao` | `PLANO-IMPLEMENTACAO.md` + `TASKS.md` + `sdd/handoff/entrega.md` |
 | `/falcao` | `SPEC.md` + `PLANO-IMPLEMENTACAO.md` + `sdd/handoff/revisao.md` (depois do `/visao`, antes da `/viuvanegra`; skippable sem superfície dupla) |
@@ -62,7 +62,7 @@ Rules do repo de produto (`.cursor/rules` daquele repo), skills e o diff/código
 
 Sem o handoff exigido na tabela, pare e peça a persona que falta.
 
-**Gate do Goldfish.** `/ironman` só começa com `sdd/handoff/goldfish.md` em `Status: ok`. Com `gap`, o `/drdestino` corrige SPEC, plano ou TASKS, e o `/goldfish` roda de novo em subagente novo. A revisão anterior não vale para o documento corrigido.
+**Gate do Goldfish.** `/ironman` e `/mariahill` só seguem com `sdd/handoff/goldfish.md` em `Status: ok`. O `/goldfish` roda sozinho em três pontos: dentro do `/drdestino` (ao fechar a spec), e no `/ironman` ou `/mariahill` quando o arquivo faltar ou estiver `pendente`. Com `gap`, o `/drdestino` corrige SPEC, plano ou TASKS, e a revisão roda de novo em subagente novo. A revisão anterior não vale para o documento corrigido.
 
 ## Contrato de escrita
 

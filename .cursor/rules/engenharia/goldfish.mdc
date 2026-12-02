@@ -45,9 +45,17 @@ Status: ok | gap | bloqueado
 
 O `/ironman` só começa com `Status: ok`. Confira com `./scripts/check-chamado-harness.sh --before-impl "<pasta do chamado>"` na raiz do MCPs. O `--before-pr` exige o mesmo.
 
-## Chamada automática (pelo /drdestino)
+## Chamada automática (pelo /drdestino, /ironman e /mariahill)
 
-O `/drdestino` roda esta revisão sozinho ao fechar os quatro arquivos. Ele usa este mesmo prompt, preenchendo os campos entre `<>`, num subagente Task novo a cada vez:
+Esta revisão roda sozinha em três lugares, sempre com o mesmo prompt:
+
+- **/drdestino:** ao fechar os quatro arquivos (ver a rule do `/drdestino`, com até 3 revisões).
+- **/ironman:** antes de codar, se o `goldfish.md` faltar ou estiver `pendente` (chamado antigo ou revisão pulada). Revisão n.º 1.
+- **/mariahill:** antes da PR, pelo mesmo caminho. Revisão n.º 1.
+
+Se `goldfish.md` já existir com `gap`, nem `/ironman` nem `/mariahill` rodam de novo: voltam ao `/drdestino`, que corrige o documento antes da nova revisão.
+
+Prompt, preenchendo os campos entre `<>`, num subagente Task novo a cada vez:
 
 ```
 Você é o /goldfish. Execute a persona descrita em <caminho absoluto de goldfish.mdc> (leia esse arquivo primeiro e siga-o à risca).
