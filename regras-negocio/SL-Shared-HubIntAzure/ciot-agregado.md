@@ -6,7 +6,7 @@ O FLOG manda o mesmo pedido de agregado para qualquer provedor. Quem muda é o c
 - Escopo: emitir
 - Regra: NDD tem regras próprias para agregado. REPOM usa o mesmo formulário do frete comum e só marca "tipo = agregado". PAMCARD não trata agregado: a factory de viagem não tem classe de agregado e o épico exclui.
 - Fonte: `chamados/DINTCT-1427 - totvs - totvs - Criar integracao com NDD/CIOT-AGREGADO-NDD-vs-REPOM-vs-PAMCARD.md` (seção "Em uma frase"); `chamados/DINTCT-1687 - totvs - totvs - Smart CIOT PAMCARD/SPEC.md` (Não-objetivos)
-- Confirmada em: DINTCT-1427 (2026-09-29), DINTCT-1687
+- Confirmada em: DINTCT-1427 (2026-09-29), DINTCT-1687 (2026-11-25)
 - Status: confirmada
 
 ### RN-AGR-002 — Cancelar e encerrar são exclusivos
