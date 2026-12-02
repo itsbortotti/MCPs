@@ -1,32 +1,36 @@
 #!/usr/bin/env bash
 # Gate de estrutura / prontidão de PR para um chamado SDD.
 # Uso:
-#   ./scripts/check-chamado-harness.sh [--before-pr] <pasta-do-chamado>
+#   ./scripts/check-chamado-harness.sh [--before-impl | --before-pr] <pasta-do-chamado>
 # Exit 0 = ok; ≠ 0 = falha (mensagens em stderr).
 
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+BEFORE_IMPL=0
 BEFORE_PR=0
 TARGET=""
 
 usage() {
   cat <<'EOF' >&2
-Uso: ./scripts/check-chamado-harness.sh [--before-pr] <pasta-do-chamado>
+Uso: ./scripts/check-chamado-harness.sh [--before-impl | --before-pr] <pasta-do-chamado>
 
-  (padrão)     exige SPEC.md, PLANO-IMPLEMENTACAO.md, TASKS.md e DOC-APROVACAO.md
-  --before-pr  + prova.md com Status: ok; + paridade Status: ok se superfície
-               dupla for indicada no SPEC/PLANO/TASKS, ou se paridade.md
-               tiver Status diferente de pendente
+  (padrão)       exige SPEC.md, PLANO-IMPLEMENTACAO.md, TASKS.md e DOC-APROVACAO.md
+  --before-impl  padrão + sdd/handoff/goldfish.md com Status: ok (gate do /ironman)
+  --before-pr    + goldfish Status: ok; + prova.md com Status: ok; + paridade Status: ok
+                 se superfície dupla for indicada no SPEC/PLANO/TASKS, ou se paridade.md
+                 tiver Status diferente de pendente
 
 Exemplos:
   ./scripts/check-chamado-harness.sh chamados/_template
+  ./scripts/check-chamado-harness.sh --before-impl "chamados/02122026161442 - geral - todos - Revisão Goldfish de spec"
   ./scripts/check-chamado-harness.sh --before-pr "chamados/29102026074809 - garageflow - 3smoto - Pendências 3S Moto"
 EOF
 }
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
+    --before-impl) BEFORE_IMPL=1; shift ;;
     --before-pr) BEFORE_PR=1; shift ;;
     -h|--help) usage; exit 0 ;;
     -*)
@@ -47,6 +51,12 @@ while [[ $# -gt 0 ]]; do
 done
 
 if [[ -z "$TARGET" ]]; then
+  usage
+  exit 2
+fi
+
+if [[ "$BEFORE_IMPL" -eq 1 && "$BEFORE_PR" -eq 1 ]]; then
+  echo "use --before-impl ou --before-pr, não os dois" >&2
   usage
   exit 2
 fi
@@ -89,7 +99,7 @@ get_status() {
     return
   fi
   # Primeira ocorrência de linha que começa com Status:
-  grep -E '^Status:[[:space:]]*' "$f" | head -n1 | sed -E 's/^Status:[[:space:]]*//' | awk '{print tolower($1)}' | tr -d '\r'
+  grep -E '^Status:[[:space:]]*' "$f" | head -n1 | sed -E 's/^Status:[[:space:]]*//' | awk '{print tolower($1)}' | tr -d '\r' || true
 }
 
 # Remove comentários HTML de linha (placeholders do _template) para não falso-positivo
@@ -140,7 +150,13 @@ has_dual_surface() {
 }
 
 echo "check-chamado-harness: $DIR"
-[[ "$BEFORE_PR" -eq 1 ]] && echo "modo: --before-pr" || echo "modo: estrutura"
+if [[ "$BEFORE_PR" -eq 1 ]]; then
+  echo "modo: --before-pr"
+elif [[ "$BEFORE_IMPL" -eq 1 ]]; then
+  echo "modo: --before-impl"
+else
+  echo "modo: estrutura"
+fi
 
 for req in SPEC.md PLANO-IMPLEMENTACAO.md TASKS.md DOC-APROVACAO.md; do
   if [[ -f "$DIR/$req" ]]; then
@@ -149,6 +165,20 @@ for req in SPEC.md PLANO-IMPLEMENTACAO.md TASKS.md DOC-APROVACAO.md; do
     fail "falta $req"
   fi
 done
+
+if [[ "$BEFORE_IMPL" -eq 1 || "$BEFORE_PR" -eq 1 ]]; then
+  GOLDFISH="$DIR/sdd/handoff/goldfish.md"
+  if [[ ! -f "$GOLDFISH" ]]; then
+    fail "falta sdd/handoff/goldfish.md (rode /goldfish)"
+  else
+    gst="$(get_status "$GOLDFISH")"
+    if [[ "$gst" == "ok" ]]; then
+      ok "goldfish.md Status: ok"
+    else
+      fail "goldfish.md Status deve ser ok (achado: '${gst:-<vazio>}') — peça /goldfish"
+    fi
+  fi
+fi
 
 if [[ "$BEFORE_PR" -eq 1 ]]; then
   PROVA="$DIR/sdd/handoff/prova.md"

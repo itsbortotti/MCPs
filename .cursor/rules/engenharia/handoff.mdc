@@ -20,6 +20,7 @@ chamados/<NUMERO> - <empresa> - <cliente> - <assunto>/
   TASKS.md                # /drdestino — checklist ordenado (ids)
   fontes.md               # fato com pergunta, resposta e endereço; append
   custos.md               # uma linha por passada; comparativo em cada IA
+  sdd/handoff/goldfish.md   # /goldfish — revisão de SPEC/PLANO/TASKS em contexto zerado; gate do /ironman
   sdd/handoff/entrega.md
   sdd/handoff/revisao.md
   sdd/handoff/paridade.md   # /falcao — após revisao, antes da prova (se superfície dupla)
@@ -34,7 +35,7 @@ chamados/<NUMERO> - <empresa> - <cliente> - <assunto>/
 - Paths **relativos à pasta do chamado**. Crie `sdd/handoff/` se faltar (stubs em `chamados/_template/`).
 - Não use README, TODO, ADR ou `STATUS.md` no lugar destes arquivos.
 - Um ticket = uma pasta.
-- Gate de estrutura / PR: `scripts/check-chamado-harness.sh` (Maria Hill usa `--before-pr`).
+- Gate: `scripts/check-chamado-harness.sh`. Antes de codar, `--before-impl` (Iron Man): estrutura padrão + `goldfish.md` com `Status: ok`. Antes da PR, `--before-pr` (Maria Hill): o mesmo, mais prova e paridade.
 
 ## Contrato de leitura (estrito)
 
@@ -45,7 +46,8 @@ Gate: leia primeiro a linha `Status:` do handoff da etapa anterior. Se `Status` 
 | Comando | Paths permitidos (só estes) |
 | --- | --- |
 | `/drdestino` | Escreve `SPEC.md` + `PLANO-IMPLEMENTACAO.md` + `TASKS.md` + `DOC-APROVACAO.md` (sempre). Append em `fontes.md` quando um fato veio de fonte primária. Opcional: `sdd/handoff/recon.md` **ou** `sdd/handoff/duelo.md` **ou** `sdd/handoff/diagnostico.md` (o que o pedido citar; se mais de um existir e o pedido não citar, só o mais recente por data no cabeçalho). |
-| `/ironman` | `PLANO-IMPLEMENTACAO.md` + `TASKS.md`. Opcional: `sdd/handoff/diagnostico.md` **ou** `fontes.md` **só se o plano ou o pedido citar**. Não reabra a doc externa. |
+| `/goldfish` | `SPEC.md` + `PLANO-IMPLEMENTACAO.md` + `TASKS.md` + `DOC-APROVACAO.md`. Só estes quatro, sem a conversa do `/drdestino`. Escreve `sdd/handoff/goldfish.md`. |
+| `/ironman` | `PLANO-IMPLEMENTACAO.md` + `TASKS.md` + `sdd/handoff/goldfish.md` (só o `Status:`; tem que ser `ok`, senão pare). Opcional: `sdd/handoff/diagnostico.md` **ou** `fontes.md` **só se o plano ou o pedido citar**. Não reabra a doc externa. |
 | `/demolidor` | Nenhum handoff. Com número, empresa, cliente e assunto, só append em `fontes.md`. |
 | `/visao` | `PLANO-IMPLEMENTACAO.md` + `TASKS.md` + `sdd/handoff/entrega.md` |
 | `/falcao` | `SPEC.md` + `PLANO-IMPLEMENTACAO.md` + `sdd/handoff/revisao.md` (depois do `/visao`, antes da `/viuvanegra`; skippable sem superfície dupla) |
@@ -59,6 +61,8 @@ Gate: leia primeiro a linha `Status:` do handoff da etapa anterior. Se `Status` 
 Rules do repo de produto (`.cursor/rules` daquele repo), skills e o diff/código do trabalho **não** são handoff — fora desta tabela, mas necessários ao papel. Chat não substitui arquivo canónico.
 
 Sem o handoff exigido na tabela, pare e peça a persona que falta.
+
+**Gate do Goldfish.** `/ironman` só começa com `sdd/handoff/goldfish.md` em `Status: ok`. Com `gap`, o `/drdestino` corrige SPEC, plano ou TASKS, e o `/goldfish` roda de novo em subagente novo. A revisão anterior não vale para o documento corrigido.
 
 ## Contrato de escrita
 
@@ -78,6 +82,7 @@ Sem o handoff exigido na tabela, pare e peça a persona que falta.
 | `SPEC.md` | `/drdestino` |
 | `PLANO-IMPLEMENTACAO.md` | `/drdestino` |
 | `TASKS.md` | `/drdestino` (cria); `/ironman` marca ids concluidos |
+| `sdd/handoff/goldfish.md` | `/goldfish` |
 | `sdd/handoff/entrega.md` | `/ironman` |
 | `sdd/handoff/revisao.md` | `/visao` |
 | `sdd/handoff/prova.md` | `/viuvanegra` |

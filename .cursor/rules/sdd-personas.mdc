@@ -66,6 +66,7 @@ Quem **só continua** um chamado já aberto não gera número novo. Sem a pasta 
 | Comando | Personagem | Papel | Arquivo |
 | --- | --- | --- | --- |
 | `/drdestino` | Dr. Destino | planejador (SPEC + PLANO + TASKS) | `engenharia/drdestino.mdc` |
+| `/goldfish` | Goldfish | revisão da spec em contexto zerado; gate do `/ironman` | `engenharia/goldfish.mdc` |
 | `/ironman` | Iron Man | codificador (PLANO + TASKS) | `engenharia/ironman.mdc` |
 | `/visao` | Visão | revisor | `engenharia/visao.mdc` |
 | `/falcao` | Falcão | paridade de superfícies | `engenharia/falcao.mdc` |
@@ -83,7 +84,7 @@ Quem **só continua** um chamado já aberto não gera número novo. Sem a pasta 
 | `/uatu` | Uatu | documento de entrega com evidências (PDF) no ambiente indicado | `engenharia/uatu.mdc` |
 | `/retro` | — | propõe ajuste nas rules; não aplica sozinho | `engenharia/retro.mdc` |
 
-Cadeia: `/drdestino` escreve `SPEC.md` + `PLANO-IMPLEMENTACAO.md` + `TASKS.md` + `DOC-APROVACAO.md` → `/ironman` implementa por task id e grava `sdd/handoff/entrega.md` → `/visao` corrige o diff, grava `revisao.md` e, se houver tela, audita com `web-design-guidelines` → `/falcao` (depois do `/visao`, **antes** da `/viuvanegra`) quando a rule do repo ou o SPEC/plano exige outra superfície (ou sob pedido), grava `paridade.md` — sem superfície dupla, Falcão é skippable → `/viuvanegra` prova o aceite do **SPEC**, com `playwright-cli` se houver tela, Semgrep e Strix no diff, grava `prova.md` (testes de aceite = grader) → `/mariahill` roda `check-chamado-harness.sh --before-pr` e abre a PR (se superfície dupla for obrigatória e não houver `paridade.md` com `Status: ok`, Maria Hill para e pede `/falcao`). Cada uma lê **só** os paths da tabela em `.cursor/rules/engenharia/handoff.mdc` (e as rules do repo de produto). Não faz o papel da próxima.
+Cadeia: `/drdestino` escreve `SPEC.md` + `PLANO-IMPLEMENTACAO.md` + `TASKS.md` + `DOC-APROVACAO.md` → `/goldfish` revisa esses quatro arquivos em subagente de contexto zerado e grava `sdd/handoff/goldfish.md` (`gap` volta ao `/drdestino`; só `Status: ok` avança) → `/ironman` implementa por task id e grava `sdd/handoff/entrega.md` → `/visao` corrige o diff, grava `revisao.md` e, se houver tela, audita com `web-design-guidelines` → `/falcao` (depois do `/visao`, **antes** da `/viuvanegra`) quando a rule do repo ou o SPEC/plano exige outra superfície (ou sob pedido), grava `paridade.md` — sem superfície dupla, Falcão é skippable → `/viuvanegra` prova o aceite do **SPEC**, com `playwright-cli` se houver tela, Semgrep e Strix no diff, grava `prova.md` (testes de aceite = grader) → `/mariahill` roda `check-chamado-harness.sh --before-pr` e abre a PR (se superfície dupla for obrigatória e não houver `paridade.md` com `Status: ok`, Maria Hill para e pede `/falcao`). Cada uma lê **só** os paths da tabela em `.cursor/rules/engenharia/handoff.mdc` (e as rules do repo de produto). Não faz o papel da próxima.
 
 Quem altera o working tree confere o `git status` antes de encerrar. `.cursor/`, `graphify-out/` e `strix_runs/` untracked entram no `.gitignore` do repo de produto e não vão para o commit. No MCPs, runs do Strix ficam em `chamados/<NUMERO> - <empresa> - <cliente> - <assunto>/strix_runs/` (via `scripts/strix-in-chamado.sh`); não na raiz.
 
