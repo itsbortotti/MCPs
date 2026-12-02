@@ -16,8 +16,8 @@ usage() {
 Uso: ./scripts/check-chamado-harness.sh [--before-impl | --before-pr] <pasta-do-chamado>
 
   (padrão)       exige SPEC.md, PLANO-IMPLEMENTACAO.md, TASKS.md e DOC-APROVACAO.md
-  --before-impl  padrão + sdd/handoff/goldfish.md com Status: ok (gate do /ironman)
-  --before-pr    + goldfish Status: ok; + prova.md com Status: ok; + paridade Status: ok
+  --before-impl  padrão + cada task do TASKS.md com linha Verifica: + sdd/handoff/goldfish.md com Status: ok (gate do /ironman)
+  --before-pr    + todas as tasks [x]; + goldfish Status: ok; + prova.md com Status: ok; + paridade Status: ok
                  se superfície dupla for indicada no SPEC/PLANO/TASKS, ou se paridade.md
                  tiver Status diferente de pendente
 
@@ -107,6 +107,45 @@ strip_html_comments() {
   sed -E 's/<!--.*-->//g'
 }
 
+# Uma linha por task: "<id> <feita|aberta> <sim|nao>" (sim = tem linha Verifica:)
+task_report() {
+  awk '
+    function flush() { if (id != "") print id, state, (has_v ? "sim" : "nao") }
+    /^- \[[ xX]\] T[0-9]+/ {
+      flush()
+      state = ($0 ~ /^- \[[xX]\]/) ? "feita" : "aberta"
+      match($0, /T[0-9]+/)
+      id = substr($0, RSTART, RLENGTH)
+      has_v = 0
+      next
+    }
+    /^## / { flush(); id = "" }
+    id != "" && /^[ \t]+.*Verifica:/ { has_v = 1 }
+    END { flush() }
+  ' "$1"
+}
+
+check_tasks() {
+  local report id state verifica before
+  before="$FAILS"
+  report="$(task_report "$DIR/TASKS.md")"
+  if [[ -z "$report" ]]; then
+    fail "TASKS.md sem tasks T<n>"
+    return
+  fi
+  while read -r id state verifica; do
+    if [[ "$verifica" != "sim" ]]; then
+      fail "$id sem linha Verifica: no TASKS.md"
+    fi
+    if [[ "$BEFORE_PR" -eq 1 && "$state" != "feita" ]]; then
+      fail "$id ainda [ ] (--before-pr exige todas as tasks [x])"
+    fi
+  done <<< "$report"
+  if [[ "$FAILS" -eq "$before" ]]; then
+    ok "tasks com Verifica:$([[ "$BEFORE_PR" -eq 1 ]] && echo ' e todas [x]')"
+  fi
+}
+
 has_dual_surface() {
   local hay=""
   local f body
@@ -167,6 +206,7 @@ for req in SPEC.md PLANO-IMPLEMENTACAO.md TASKS.md DOC-APROVACAO.md; do
 done
 
 if [[ "$BEFORE_IMPL" -eq 1 || "$BEFORE_PR" -eq 1 ]]; then
+  check_tasks
   GOLDFISH="$DIR/sdd/handoff/goldfish.md"
   if [[ ! -f "$GOLDFISH" ]]; then
     fail "falta sdd/handoff/goldfish.md (rode /goldfish)"
