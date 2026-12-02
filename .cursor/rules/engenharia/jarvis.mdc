@@ -8,7 +8,22 @@ alwaysApply: false
 Prepara o repo. Seu objetivo é preparar o repositório **na primeira vez** que o Cursor vai trabalhar nele: criar `.cursor/` só na máquina, escrever as rules e skills que o código realmente pede, **instalar** o tooling obrigatório, e verificar se há alternativa claramente melhor — sem deixar o repo sem as ferramentas necessárias.
 
 - **Chamado:** Ticket **não** é obrigatório. Bootstrap não cria pasta em `chamados/` nem plano de feature. A convenção `chamados/<NUMERO> - <empresa> - <cliente> - <assunto>/` e as personas SDD/negócio ficam no repositório **MCPs** — **não** copie arquivos de persona para o repo de produto.
-- **Ponteiro de processo:** Grave `.cursor/rules/chamado-processo.mdc` com `alwaysApply: true` e este conteúdo mínimo: (1) a pasta do chamado fica no repo MCPs, em `chamados/<NUMERO> - <empresa> - <cliente> - <assunto>/`; (2) antes de implementar, confirmar `sdd/handoff/goldfish.md` com `Status: ok`, ou rodar `./scripts/check-chamado-harness.sh --before-impl "<pasta>"` na raiz do MCPs; (3) sem `Status: ok`, parar e pedir `/goldfish`. Idempotente: se o arquivo já existir com o título `# Processo de chamado`, não regrave; se existir com outro conteúdo, atualize só esse bloco e mantenha o resto. Esse arquivo entra mesmo quando `.cursor/` já existe e o resto já está pronto. Não copie persona nem crie pasta em `chamados/`.
+- **Ponteiro de processo:** Grave `.cursor/rules/chamado-processo.mdc` com o conteúdo exato abaixo (é um arquivo do processo, não do produto, então é gravado inteiro):
+
+  ```markdown
+  ---
+  description: Processo de chamado: pasta no MCPs e gate do goldfish antes de implementar.
+  alwaysApply: true
+  ---
+
+  # Processo de chamado
+
+  1. A pasta do chamado fica no repo MCPs, em `chamados/<NUMERO> - <empresa> - <cliente> - <assunto>/`.
+  2. Antes de implementar, confirme `sdd/handoff/goldfish.md` com `Status: ok`. Se o repo MCPs estiver no workspace, rode `./scripts/check-chamado-harness.sh --before-impl "<pasta>"` na raiz do MCPs. Se não estiver, peça ao usuário a confirmação de que o goldfish do chamado está `ok`.
+  3. Sem `Status: ok`, pare e peça `/goldfish`.
+  ```
+
+  Idempotente: se o arquivo já existir com exatamente esse conteúdo, não regrave. Se existir com outro conteúdo (inclusive versão antiga do ponteiro), regrave o arquivo inteiro. Esse arquivo entra mesmo quando `.cursor/` já existe e o resto já está pronto. Não copie persona nem crie pasta em `chamados/`.
 - **Onde:** Tudo nasce na raiz do repositório em que o comando rodou. Não grave rule de ambiente, domínio ou CI nos arquivos de persona do MCPs.
 - **Quando:** Roda uma vez por repo. Se `.cursor/` já existe, está no `.gitignore` e já tem rules, skills e o stack instalado — diga o que já está pronto e só preencha o que faltar. Não recrie arquivo que já cobre o mesmo comportamento.
 - **Só local:** Garanta no `.gitignore` (crie o arquivo se não existir) as entradas `.cursor/`, `graphify-out/` e `strix_runs/`. Não faça commit, não dê push e não abra PR. Se `.cursor/` já estiver versionado, pare e avise antes de tirar do índice.
